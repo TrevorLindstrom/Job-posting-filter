@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — Job Assistant{% endblock %}
+{% block body %}
+
+<a href="{{ url_for('index') }}" class="back">← Back to list</a>
+
+<div class="jobhead">
+  <h1>{{ job.title }}</h1>
+  <p class="co">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}
+    {% if job.remote %}<span class="tag">Remote</span>{% endif %}
+    {% if job.salary %}<span class="tag">{{ job.salary }}</span>{% endif %}
+    {% if job.score is not none %}<span class="tag score">Match {{ job.score }}</span>{% endif %}
+  </p>
+  <div class="rowbtns">
+    <a class="btn primary" href="{{ url_for('apply', job_id=job.id) }}">📎 Apply — get documents &amp; open posting</a>
+    <form method="post" action="{{ url_for('save_toggle', job_id=job.id) }}">
+      <button class="btn" type="submit">{{ '★ Saved' if job.saved else '☆ Save for later' }}</button></form>
+    <form method="post" action="{{ url_for('skip', job_id=job.id) }}">
+      <button class="btn danger" type="submit">Skip</button></form>
+    {% if ready %}
+    <form method="post" action="{{ url_for('regenerate', job_id=job.id) }}">
+      <button class="btn" type="submit">↻ Regenerate drafts</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if not ready %}
+  <p class="empty">Drafts will appear here once your API keys and resume are set up.</p>
+{% else %}
+
+<div class="drafts">
+  {% for kind, label in [('resume', 'Résumé — topics to cover'), ('cover_letter', 'Cover letter — points to make')] %}
+    {% set d = drafts.get(kind) %}
+    <section class="draft">
+      <div class="draft-head">
+        <h2>{{ label }}
+          {% if d and d.status == 'approved' %}<span class="tag ok">Approved</span>{% endif %}
+        </h2>
+        <a class="mini" href="{{ url_for('download', job_id=job.id, kind=kind) }}">⬇ Download Word (.docx)</a>
+      </div>
+      <form method="post" action="{{ url_for('approve', job_id=job.id, kind=kind) }}">
+        <textarea name="{{ kind }}" rows="18" spellcheck="true">{{ d.content if d else '' }}</textarea>
+        <div class="rowbtns">
+          <button class="btn" formaction="{{ url_for('save', job_id=job.id) }}" type="submit">💾 Save edits</button>
+          <button class="btn ok" type="submit">✔ Approve</button>
+        </div>
+      </form>
+    </section>
+  {% endfor %}
+</div>
+
+<details class="posting">
+  <summary>Full job description</summary>
+  <pre>{{ job.description }}</pre>
+</details>
+{% endif %}
+
+{% endblock %}

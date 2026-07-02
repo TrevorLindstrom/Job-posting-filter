@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Saved — Job Assistant{% endblock %}
+{% block body %}
+
+<h2 class="pagetitle">★ Saved for later</h2>
+<p class="hint">Jobs you've bookmarked. Click the ★ to remove one from Saved.</p>
+
+{% if jobs %}
+  <ul class="joblist">
+    {% for j in jobs %}
+      <li class="jobcard row">
+        <a class="jobmain" href="{{ url_for('job_detail', job_id=j.id) }}">
+          <span class="score">{{ j.score }}</span>
+          <span class="meta">
+            <span class="jt">{{ j.title }}</span>
+            <span class="co">{{ j.company }}{% if j.location %} · {{ j.location }}{% endif %}
+              {% if j.remote %}<span class="tag">Remote</span>{% endif %}
+              {% if j.salary %}<span class="tag">{{ j.salary }}</span>{% endif %}
+              {% if j.app_status in ['submitted','interviewing','rejected','offer'] %}<span class="tag status">{{ j.app_status }}</span>{% endif %}</span>
+          </span>
+        </a>
+        <form class="save" method="post" action="{{ url_for('save_toggle', job_id=j.id) }}">
+          <button class="save-btn on" type="submit" title="Remove from Saved">★</button>
+        </form>
+        <form class="veto" method="post" action="{{ url_for('skip', job_id=j.id) }}">
+          <button class="veto-btn" type="submit" title="Not interested — remove">✕ Skip</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">No saved jobs yet. Click the <strong>☆</strong> on any job to save it for later.</p>
+{% endif %}
+
+{% endblock %}

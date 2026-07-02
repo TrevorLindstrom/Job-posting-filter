@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Apply — {{ job.title }}{% endblock %}
+{% block body %}
+
+<a href="{{ url_for('job_detail', job_id=job.id) }}" class="back">← Back to this job</a>
+
+<div class="applybox">
+  <h1>Ready to apply</h1>
+  <p class="co">{{ job.title }} · {{ job.company }}
+    {% if job.location %}· {{ job.location }}{% endif %}</p>
+
+  <p class="downloading">Step 1 — Save your topic notes for reference:</p>
+  <div class="rowbtns big">
+    <a class="btn primary" id="dl-resume" download
+       href="{{ url_for('download', job_id=job.id, kind='resume') }}">⬇ Résumé topics</a>
+    <a class="btn primary" id="dl-cover" download
+       href="{{ url_for('download', job_id=job.id, kind='cover_letter') }}">⬇ Cover-letter points</a>
+  </div>
+  <p class="tip">They save to your <strong>Downloads</strong> folder as notes to guide you.
+    (If your browser asks to "allow multiple downloads," click Allow — or click each button.)</p>
+
+  <p class="downloading">Step 2 — Open the posting and apply:</p>
+  <ol class="steps">
+    <li>Click <strong>Open the job posting</strong> — it opens the employer's page in a new tab.</li>
+    <li>Using your notes, <strong>attach your own résumé and cover letter</strong> that cover these topics.</li>
+    <li>Answer any questions they ask, then <strong>submit</strong> on their site.</li>
+    <li>Come back here and click <strong>I submitted this</strong>.</li>
+  </ol>
+
+  <div class="rowbtns big">
+    {% if job.url %}
+      <a class="btn" href="{{ job.url }}" target="_blank" rel="noopener">Open the job posting ↗</a>
+    {% else %}
+      <span class="nolink">(No direct link — search the company's careers page.)</span>
+    {% endif %}
+    <form method="post" action="{{ url_for('submitted', job_id=job.id) }}">
+      <button class="btn ok" type="submit">✅ I submitted this</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Convenience: try to auto-save both files, staggered so the browser doesn't
+  // block them. If it blocks anyway, the buttons above still work.
+  window.addEventListener('load', function () {
+    function grab(id, delay) {
+      setTimeout(function () {
+        var a = document.getElementById(id);
+        if (a) a.click();
+      }, delay);
+    }
+    grab('dl-resume', 300);
+    grab('dl-cover', 1200);
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Job Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a href="{{ url_for('index') }}" class="brand">📋 Job Assistant</a>
+    <span class="sub">near {{ job_location }} · or remote</span>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">Shortlist</a>
+      <a href="{{ url_for('saved') }}">★ Saved{% if saved_count %} ({{ saved_count }}){% endif %}</a>
+      <a href="{{ url_for('applied') }}">Applied{% if applied_count %} ({{ applied_count }}){% endif %}</a>
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{% for m in messages %}<div>{{ m }}</div>{% endfor %}</div>
+      {% endif %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

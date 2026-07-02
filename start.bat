@@ -1,0 +1,6 @@
+@echo off
+REM Double-click to open the Job Assistant in your browser.
+cd /d "%~dp0"
+start "" http://127.0.0.1:5000
+python -m jobasst web
+pause

@@ -1,0 +1,35 @@
+# The job titles you WANT. One per line.
+# A job is only shortlisted if its title contains one of these words/phrases.
+# Edit this list to match what you're actually looking for, then run "Find new jobs".
+#
+# Narrowed to SOFTWARE roles so you don't get electrical/mechanical/etc. engineers.
+# Add or remove lines freely.
+
+software engineer
+software developer
+full stack
+full-stack
+front end
+front-end
+frontend
+back end
+back-end
+backend
+web developer
+web engineer
+mobile developer
+ios developer
+android developer
+machine learning
+ml engineer
+ai engineer
+data scientist
+data engineer
+devops
+site reliability
+embedded software
+firmware
+.net developer
+python developer
+java developer
+javascript developer

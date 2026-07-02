@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Applied — Job Assistant{% endblock %}
+{% block body %}
+
+<h2 class="pagetitle">Jobs you've applied to</h2>
+<p class="hint">These are moved out of your main shortlist so you don't apply twice.
+Update the status as you hear back.</p>
+
+{% if jobs %}
+  <ul class="joblist">
+    {% for j in jobs %}
+      <li class="jobcard applied-{{ j.app_status }}">
+        <div class="applied-row">
+          <span class="meta">
+            <span class="jt">{{ j.title }}</span>
+            <span class="co">{{ j.company }}{% if j.location %} · {{ j.location }}{% endif %}
+              {% if j.salary %}<span class="tag">{{ j.salary }}</span>{% endif %}
+              <span class="tag status">{{ j.app_status }}</span>
+              {% if j.submitted_at %}<span class="when">applied {{ j.submitted_at[:10] }}</span>{% endif %}
+            </span>
+          </span>
+          <span class="applied-actions">
+            {% if j.url %}<a class="mini" href="{{ j.url }}" target="_blank" rel="noopener">View posting ↗</a>{% endif %}
+            <a class="mini" href="{{ url_for('job_detail', job_id=j.id) }}">Drafts</a>
+          </span>
+        </div>
+        <div class="rowbtns">
+          <form method="post" action="{{ url_for('set_status', job_id=j.id, status='interviewing') }}"><button class="btn" type="submit">Interviewing</button></form>
+          <form method="post" action="{{ url_for('set_status', job_id=j.id, status='offer') }}"><button class="btn ok" type="submit">Offer 🎉</button></form>
+          <form method="post" action="{{ url_for('set_status', job_id=j.id, status='rejected') }}"><button class="btn" type="submit">Rejected</button></form>
+          <form method="post" action="{{ url_for('set_status', job_id=j.id, status='shortlisted') }}"><button class="btn danger" type="submit">↩ Move back to list</button></form>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">Nothing here yet. When you click <strong>✅ I submitted this</strong> on a
+  job, it moves here so it's out of your active list.</p>
+{% endif %}
+
+{% endblock %}

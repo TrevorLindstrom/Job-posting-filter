@@ -1,0 +1,17 @@
+# --- Secrets: never upload ---
+.env
+
+# --- Personal data: never upload ---
+/resume/
+/data/
+
+# --- Local tool / editor state ---
+.claude/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- OS junk ---
+Thumbs.db
+.DS_Store

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block body %}
+
+{% if warnings %}
+  <div class="setup">
+    <strong>Before you start:</strong>
+    <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<div class="toolbar">
+  <form method="post" action="{{ url_for('do_fetch') }}">
+    <button class="primary" type="submit">🔄 Find new jobs</button>
+  </form>
+  <div class="stats">
+    {{ counts.jobs }} jobs seen · <strong>{{ jobs|length }}</strong> shortlisted ·
+    {{ counts.ready }} ready to submit
+  </div>
+</div>
+
+<p class="hint">These are jobs scored {{ threshold }}+ out of 100 against your resume.
+Click one to review its tailored resume and cover letter.</p>
+
+{% if total %}
+  <div class="filterbar">
+    <span>Show:</span>
+    <a href="{{ url_for('index', cat='all', sort=sort) }}" class="{{ 'on' if cat=='all' }}">All ({{ total }})</a>
+    {% for label, n in categories %}
+      {% if n %}<a href="{{ url_for('index', cat=label, sort=sort) }}" class="{{ 'on' if cat==label }}">{{ label }} ({{ n }})</a>{% endif %}
+    {% endfor %}
+  </div>
+  <div class="sortbar">
+    <span>Sort by:</span>
+    <a href="{{ url_for('index', sort='match', cat=cat) }}" class="{{ 'on' if sort=='match' }}">Best match</a>
+    <a href="{{ url_for('index', sort='pay', cat=cat) }}" class="{{ 'on' if sort=='pay' }}">Highest pay</a>
+    <a href="{{ url_for('index', sort='newest', cat=cat) }}" class="{{ 'on' if sort=='newest' }}">Newest</a>
+    <a href="{{ url_for('index', sort='company', cat=cat) }}" class="{{ 'on' if sort=='company' }}">Company A–Z</a>
+  </div>
+  {% if jobs %}
+  <ul class="joblist">
+    {% for j in jobs %}
+      <li class="jobcard row {{ j.app_status }}">
+        <a class="jobmain" href="{{ url_for('job_detail', job_id=j.id) }}">
+          <span class="score">{{ j.score }}</span>
+          <span class="meta">
+            <span class="jt">{{ j.title }}</span>
+            <span class="co">{{ j.company }}{% if j.location %} · {{ j.location }}{% endif %}
+              {% if j.remote %}<span class="tag">Remote</span>{% endif %}
+              {% if j.salary %}<span class="tag">{{ j.salary }}</span>{% endif %}</span>
+            {% if j.reasons %}<span class="why">{{ j.reasons }}</span>{% endif %}
+          </span>
+        </a>
+        <form class="save" method="post" action="{{ url_for('save_toggle', job_id=j.id) }}">
+          <button class="save-btn {{ 'on' if j.saved }}" type="submit"
+                  title="{{ 'Saved — click to unsave' if j.saved else 'Save for later' }}">{{ '★' if j.saved else '☆' }}</button>
+        </form>
+        <form class="veto" method="post" action="{{ url_for('skip', job_id=j.id) }}">
+          <button class="veto-btn" type="submit"
+                  title="Not interested — remove from your list">✕ Skip</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="empty">No jobs in this category right now.
+    <a href="{{ url_for('index', cat='all', sort=sort) }}">Show all</a></p>
+  {% endif %}
+{% else %}
+  <p class="empty">No shortlisted jobs yet. Click <em>Find new jobs</em> to pull and
+  score fresh listings.</p>
+{% endif %}
+
+{% endblock %}
